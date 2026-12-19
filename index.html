@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velora Salon Queue — Demo App</title>
+<meta name="description" content="Demo salon queue app with token queue, now serving, wait estimate, owner PIN, appointments, offers, ratings and history. Sample data only.">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#060606;color:#f5ecd7;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:#e8c766}.wrap{max-width:1180px;margin:auto;padding:0 20px}
+.top{position:sticky;top:0;z-index:20;background:rgba(5,5,5,.92);backdrop-filter:blur(12px);border-bottom:1px solid #3a2d12}
+.topin{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}.logo{font-family:Georgia,serif;font-size:26px;letter-spacing:.14em}.logo b{color:#d4af37}.demo{display:inline-block;background:#d4af37;color:#111;font-weight:800;font-size:11px;letter-spacing:.18em;padding:5px 9px;border-radius:999px;vertical-align:middle;margin-left:10px}
+nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}nav a{color:#e9ddbd;text-decoration:none}nav a:hover{color:#ffd970}
+.hero{padding:64px 0 34px;background:radial-gradient(900px 420px at 80% 0%,rgba(212,175,55,.28),transparent 60%),radial-gradient(700px 380px at 0% 20%,rgba(212,175,55,.14),transparent 55%),linear-gradient(180deg,#0d0b07,#060606)}
+.eyebrow{letter-spacing:.32em;text-transform:uppercase;color:#d4af37;font-size:12px;font-weight:700}
+h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(42px,7vw,78px);line-height:1.02;margin:14px 0}h1 em{color:#e8c766}h2{font-family:Georgia,serif;font-weight:500;font-size:34px;margin:0 0 8px}h3{margin:0 0 8px}.muted{color:#cbbd97;line-height:1.65}.small{font-size:13px;color:#b7a87f;line-height:1.55}
+.notice{border:1px solid #8a6d1f;background:rgba(212,175,55,.09);border-radius:14px;padding:14px 16px;margin:22px 0;color:#f0dfae}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:20px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:linear-gradient(180deg,#14110b,#0b0a08);border:1px solid #3d3013;border-radius:20px;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.serving{text-align:center;padding:34px 24px}.token{font-family:Georgia,serif;font-size:clamp(64px,10vw,104px);color:#f3d27a;line-height:1;text-shadow:0 0 34px rgba(212,175,55,.35)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.stat{border:1px solid #332a15;border-radius:14px;padding:14px;text-align:center}.stat b{display:block;font-size:24px;color:#ffd970}.stat span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b7a87f}
+section{padding:34px 0}label{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#d8c68e;margin:14px 0 6px}
+input,select,textarea{width:100%;background:#0a0907;border:1px solid #4a3a17;color:#fff6dd;border-radius:11px;padding:12px 13px;font:inherit}input:focus,select:focus,textarea:focus{outline:2px solid #d4af37;outline-offset:1px}
+.btn{display:inline-block;border:0;cursor:pointer;background:linear-gradient(135deg,#f0d27a,#b98a1e);color:#171106;font-weight:800;padding:13px 20px;border-radius:999px;font:inherit;text-decoration:none;margin-top:16px}.btn:hover{filter:brightness(1.08)}.btn.ghost{background:transparent;color:#e8c766;border:1px solid #8a6d1f}.btn.dark{background:#211a0d;color:#f0dfae;border:1px solid #4a3a17}.btn.smallb{padding:8px 13px;font-size:13px;margin-top:8px}
+.row{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #2b2311}.row:last-child{border-bottom:0}.pill{background:#241c0c;border:1px solid #6d551a;color:#ffd970;border-radius:999px;padding:4px 10px;font-size:12px;white-space:nowrap}.pill.wait{color:#e9ddbd}
+.price{color:#ffd970;font-weight:800}.offer{position:relative;overflow:hidden}.offer:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#8a6d1f,#ffd970,#8a6d1f)}.code{font-family:ui-monospace,monospace;border:1px dashed #8a6d1f;border-radius:10px;padding:10px;text-align:center;letter-spacing:.16em;color:#ffd970;margin-top:12px}
+.stars button{background:none;border:0;font-size:32px;color:#5b4a20;cursor:pointer;padding:2px}.stars button.on{color:#ffd970}
+.hidden{display:none!important}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#f0d27a;color:#171106;font-weight:700;padding:13px 20px;border-radius:999px;z-index:50;transition:.3s;max-width:92vw;text-align:center}.toast.show{transform:translateX(-50%)}
+footer{border-top:1px solid #332a15;padding:34px 0 50px;margin-top:30px}
+@media(max-width:860px){.grid,.grid2,.grid3{grid-template-columns:1fr}nav{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap topin"><div class="logo">VELORA <b>SALON</b><span class="demo">DEMO</span></div><nav><a href="#queue">Queue</a><a href="#book">Appointment</a><a href="#offers">Offers</a><a href="#reviews">Rating</a><a href="#history">History</a><a href="#owner">Owner</a></nav></div></header>
+<div class="hero"><div class="wrap">
+<p class="eyebrow">Black luxury &middot; Gold standard</p>
+<h1>Your chair is<br><em>worth the wait.</em></h1>
+<p class="muted" style="max-width:680px">Take a token, watch the live queue board, see your estimated wait, book a demo appointment and explore sample offers &mdash; all in one elegant salon queue app.</p>
+<div class="notice"><strong>Demo only:</strong> This is a demonstration app with sample data stored only in your browser. Tokens, appointments, offers and ratings here do not create a real booking, payment, notification or salon reservation.</div>
+<div class="grid">
+<div class="card serving" id="queue">
+<p class="eyebrow">Now serving</p><div class="token" id="servingToken">&mdash;</div><p class="muted" id="servingInfo">Loading demo queue&hellip;</p>
+<div class="stats"><div class="stat"><b id="statWaiting">0</b><span>Waiting</span></div><div class="stat"><b id="statWait">0 min</b><span>Est. wait</span></div><div class="stat"><b id="statServed">0</b><span>Served (demo)</span></div></div>
+<p class="small" id="pausedNote"></p>
+</div>
+<div class="card">
+<h2>Get your token</h2><p class="muted">Join the demo queue and track your position instantly on this device.</p>
+<form id="tokenForm"><label for="tName">Your name</label><input id="tName" required maxlength="40" placeholder="e.g. Ali" autocomplete="name">
+<label for="tService">Service</label><select id="tService"></select>
+<label for="tBarber">Preferred stylist (demo)</label><select id="tBarber"><option>First available</option><option>Master Stylist</option><option>Senior Stylist</option><option>Junior Stylist</option></select>
+<button class="btn" type="submit">Take a token</button></form>
+<div id="myToken" class="hidden" style="margin-top:18px"></div>
+</div></div></div></div>
+<main class="wrap">
+<section class="grid2">
+<div class="card"><h2>Live queue board</h2><p class="small">Demo queue &mdash; updates on this device when tokens are added or the owner calls the next guest.</p><div id="queueList"></div></div>
+<div class="card"><h2>Services &amp; demo prices</h2><p class="small">Sample menu for demonstration. Prices and times are illustrative, not a real salon price list.</p><div id="serviceList"></div></div>
+</section>
+<section id="book" class="grid2">
+<div class="card"><h2>Book an appointment</h2><p class="muted">Try the booking flow. In this demo nothing is sent to a salon.</p>
+<form id="apptForm"><label for="aName">Name</label><input id="aName" required maxlength="40" placeholder="Your name">
+<label for="aService">Service</label><select id="aService"></select>
+<label for="aDate">Date</label><input id="aDate" type="date" required>
+<label for="aTime">Time</label><select id="aTime"><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option><option>6:00 PM</option><option>7:00 PM</option></select>
+<button class="btn" type="submit">Request demo appointment</button></form><p id="apptMsg" class="muted"></p></div>
+<div class="card"><h2>Your demo appointments</h2><div id="apptList"></div></div>
+</section>
+<section id="offers"><h2>Demo offers</h2><p class="muted">Sample offer cards to show how promotions could look. These codes are not redeemable.</p>
+<div class="grid3">
+<div class="card offer"><span class="pill">Demo offer</span><h3 style="margin-top:14px">First Visit Refresh</h3><p class="muted">Example: a welcome discount on a first haircut, shown for layout demonstration.</p><div class="code">DEMO-WELCOME</div><button class="btn ghost smallb copy" data-code="DEMO-WELCOME">Copy demo code</button></div>
+<div class="card offer"><span class="pill">Demo offer</span><h3 style="margin-top:14px">Beard + Haircut Combo</h3><p class="muted">Example bundle card for a combined grooming service in a real deployment.</p><div class="code">DEMO-COMBO</div><button class="btn ghost smallb copy" data-code="DEMO-COMBO">Copy demo code</button></div>
+<div class="card offer"><span class="pill">Demo offer</span><h3 style="margin-top:14px">Weekday Quiet Hours</h3><p class="muted">Example off-peak promotion to help balance the queue during slower hours.</p><div class="code">DEMO-QUIET</div><button class="btn ghost smallb copy" data-code="DEMO-QUIET">Copy demo code</button></div>
+</div></section>
+<section id="reviews" class="grid2">
+<div class="card"><h2>Rate your visit</h2><p class="muted">Demo rating form &mdash; your review is saved only in this browser.</p>
+<div class="stars" id="stars" aria-label="Choose a star rating"></div>
+<form id="reviewForm"><label for="rName">Name</label><input id="rName" required maxlength="40" placeholder="Your name"><label for="rText">Review</label><textarea id="rText" rows="3" maxlength="240" placeholder="How was the demo experience?"></textarea><button class="btn" type="submit">Save demo rating</button></form></div>
+<div class="card"><h2>Ratings</h2><p><span class="price" id="avgRating">&mdash;</span> <span class="small">average of demo / sample reviews below</span></p><div id="reviewList"></div></div>
+</section>
+<section id="history" class="card"><h2>Queue history</h2><p class="small">Completed and skipped demo tokens. Sample entries are labelled as demo history.</p><div id="historyList"></div></section>
+<section id="owner" class="card"><h2>Owner panel</h2><p class="muted">For demonstration, the owner PIN is <strong class="price">1234</strong>. This browser-only PIN is not real security &mdash; a production version would need proper sign-in.</p>
+<div id="pinBox"><label for="pin">Owner PIN (demo: 1234)</label><input id="pin" inputmode="numeric" maxlength="4" placeholder="Enter PIN" style="max-width:220px"><br><button class="btn" id="unlockBtn" type="button">Unlock owner panel</button><p id="pinMsg" class="muted"></p></div>
+<div id="ownerPanel" class="hidden">
+<p><span class="pill">Owner mode (demo)</span></p>
+<button class="btn" id="nextBtn" type="button">Complete &amp; call next</button>
+<button class="btn ghost" id="skipBtn" type="button">No-show / skip current</button>
+<button class="btn dark" id="pauseBtn" type="button">Pause queue</button>
+<button class="btn dark" id="resetBtn" type="button">Reset demo data</button>
+<p class="small">Owner actions update the queue board, wait estimate and history on this device.</p></div></section>
+</main>
+<footer><div class="wrap"><div class="logo" style="font-size:20px">VELORA <b>SALON</b><span class="demo">DEMO</span></div><p class="small">Salon queue app demonstration by Velora Web Stores. Sample data only &mdash; no real bookings, payments, notifications or redeemable offers. Data you enter stays in your browser (local storage) and can be cleared with Reset demo data.</p></div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+var SERVICES=[{name:"Signature Haircut",mins:30,price:"$25"},{name:"Beard Trim & Shape",mins:20,price:"$15"},{name:"Haircut + Beard",mins:45,price:"$35"},{name:"Hair Color",mins:60,price:"$55"},{name:"Facial & Cleanup",mins:40,price:"$30"},{name:"Kids Haircut",mins:25,price:"$18"}];
+function seed(){return{next:108,paused:false,serving:{token:"A-104",name:"Demo Guest",service:"Signature Haircut",barber:"Master Stylist"},queue:[{token:"A-105",name:"Sample Guest",service:"Beard Trim & Shape",barber:"First available"},{token:"A-106",name:"Demo Visitor",service:"Haircut + Beard",barber:"Senior Stylist"},{token:"A-107",name:"Sample Visitor",service:"Signature Haircut",barber:"First available"}],history:[{token:"A-101",name:"Demo Guest",service:"Signature Haircut",status:"Completed (demo)"},{token:"A-102",name:"Sample Guest",service:"Hair Color",status:"Completed (demo)"},{token:"A-103",name:"Demo Visitor",service:"Beard Trim & Shape",status:"No-show (demo)"}],appointments:[],reviews:[{name:"Sample Review",stars:5,text:"Sample review showing how ratings appear in this demo."},{name:"Demo Review",stars:4,text:"Demo entry only — not a real customer testimonial."}],myToken:null}}
+var KEY="veloraSalonQueueDemoV1",state;
+try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){state=seed()}
+var rating=5,owner=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function mins(service){for(var i=0;i<SERVICES.length;i++)if(SERVICES[i].name===service)return SERVICES[i].mins;return 30}
+function waitFor(index){var t=state.serving?Math.round(mins(state.serving.service)/2):0;for(var i=0;i<index;i++)t+=mins(state.queue[i].service);return t}
+function toast(msg){var el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(function(){el.classList.remove("show")},2800)}
+function render(){
+ document.getElementById("servingToken").textContent=state.serving?state.serving.token:"—";
+ document.getElementById("servingInfo").textContent=state.serving?(state.serving.name+" · "+state.serving.service+" · "+state.serving.barber):"No guest is being served in this demo right now.";
+ document.getElementById("statWaiting").textContent=state.queue.length;
+ document.getElementById("statWait").textContent=(state.queue.length?waitFor(state.queue.length-1)+mins(state.queue[state.queue.length-1].service):0)+" min";
+ document.getElementById("statServed").textContent=state.history.filter(function(h){return h.status.indexOf("Completed")===0}).length;
+ document.getElementById("pausedNote").textContent=state.paused?"Queue is paused in this demo — new tokens are temporarily closed by the owner.":"Estimated waits are approximate and based on demo service times.";
+ document.getElementById("pauseBtn").textContent=state.paused?"Resume queue":"Pause queue";
+ var q=document.getElementById("queueList");
+ q.innerHTML=state.queue.length?state.queue.map(function(p,i){return '<div class="row"><div><strong>'+esc(p.token)+'</strong> · '+esc(p.name)+'<div class="small">'+esc(p.service)+' · '+esc(p.barber)+'</div></div><span class="pill wait">#'+(i+1)+' · ~'+waitFor(i)+' min</span></div>'}).join(""):'<p class="muted">The demo queue is empty. Take a token to join.</p>';
+ document.getElementById("serviceList").innerHTML=SERVICES.map(function(s){return '<div class="row"><div><strong>'+esc(s.name)+'</strong><div class="small">About '+s.mins+' minutes (demo)</div></div><span class="price">'+s.price+'*</span></div>'}).join("")+'<p class="small">* Demo prices only.</p>';
+ var my=document.getElementById("myToken");
+ if(state.myToken){var idx=-1;state.queue.forEach(function(p,i){if(p.token===state.myToken)idx=i});var isServing=state.serving&&state.serving.token===state.myToken;
+  if(isServing||idx>=0){my.classList.remove("hidden");my.innerHTML='<div class="notice" style="margin:0"><strong>Your token: '+esc(state.myToken)+'</strong><br>'+(isServing?"You are now being served (demo).":("Position #"+(idx+1)+" · estimated wait ~"+waitFor(idx)+" minutes (demo)."))+'<br><button class="btn ghost smallb" id="leaveBtn" type="button">Leave queue</button></div>';
+   document.getElementById("leaveBtn").onclick=function(){state.queue=state.queue.filter(function(p){return p.token!==state.myToken});state.myToken=null;save();render();toast("You left the demo queue.")};}
+  else{my.classList.add("hidden");my.innerHTML=""}}
+ else{my.classList.add("hidden");my.innerHTML=""}
+ document.getElementById("apptList").innerHTML=state.appointments.length?state.appointments.map(function(a){return '<div class="row"><div><strong>'+esc(a.name)+'</strong><div class="small">'+esc(a.service)+' · '+esc(a.date)+' · '+esc(a.time)+'</div></div><span class="pill">Demo request</span></div>'}).join(""):'<p class="muted">No demo appointments yet on this device.</p>';
+ var avg=state.reviews.length?(state.reviews.reduce(function(t,r){return t+r.stars},0)/state.reviews.length).toFixed(1):"—";
+ document.getElementById("avgRating").textContent=avg+" / 5";
+ document.getElementById("reviewList").innerHTML=state.reviews.map(function(r){return '<div class="row"><div><strong>'+esc(r.name)+'</strong> <span class="price">'+"★".repeat(r.stars)+"☆".repeat(5-r.stars)+'</span><div class="small">'+esc(r.text)+'</div></div></div>'}).join("");
+ document.getElementById("historyList").innerHTML=state.history.length?state.history.slice().reverse().map(function(h){return '<div class="row"><div><strong>'+esc(h.token)+'</strong> · '+esc(h.name)+'<div class="small">'+esc(h.service)+'</div></div><span class="pill wait">'+esc(h.status)+'</span></div>'}).join(""):'<p class="muted">No demo history yet.</p>';
+}
+function fillServices(id){document.getElementById(id).innerHTML=SERVICES.map(function(s){return '<option value="'+esc(s.name)+'">'+esc(s.name)+' — '+s.mins+' min · '+s.price+' (demo)</option>'}).join("")}
+fillServices("tService");fillServices("aService");
+var d=new Date();d.setDate(d.getDate()+1);document.getElementById("aDate").value=d.toISOString().slice(0,10);
+document.getElementById("tokenForm").onsubmit=function(e){e.preventDefault();if(state.paused){toast("Queue is paused in this demo.");return}var name=document.getElementById("tName").value.trim();if(!name)return;var token="A-"+(state.next++);state.queue.push({token:token,name:name,service:document.getElementById("tService").value,barber:document.getElementById("tBarber").value});state.myToken=token;save();render();toast("Token "+token+" created (demo).");e.target.reset();fillServices("tService")};
+document.getElementById("apptForm").onsubmit=function(e){e.preventDefault();var a={name:document.getElementById("aName").value.trim(),service:document.getElementById("aService").value,date:document.getElementById("aDate").value,time:document.getElementById("aTime").value};state.appointments.push(a);save();render();document.getElementById("apptMsg").textContent="Demo appointment request saved on this device for "+a.date+" at "+a.time+". Nothing was sent to a salon.";toast("Demo appointment saved.")};
+var starsEl=document.getElementById("stars");
+function drawStars(){starsEl.innerHTML="";for(var i=1;i<=5;i++){(function(n){var b=document.createElement("button");b.type="button";b.textContent="★";b.className=n<=rating?"on":"";b.setAttribute("aria-label",n+" stars");b.onclick=function(){rating=n;drawStars()};starsEl.appendChild(b)})(i)}}
+drawStars();
+document.getElementById("reviewForm").onsubmit=function(e){e.preventDefault();state.reviews.unshift({name:document.getElementById("rName").value.trim(),stars:rating,text:document.getElementById("rText").value.trim()||"(No comment)"});save();render();e.target.reset();toast("Demo rating saved in this browser.")};
+Array.prototype.forEach.call(document.querySelectorAll(".copy"),function(b){b.onclick=function(){var code=b.getAttribute("data-code");if(navigator.clipboard)navigator.clipboard.writeText(code);toast("Copied demo code "+code+" (not redeemable).")}});
+document.getElementById("unlockBtn").onclick=function(){if(document.getElementById("pin").value==="1234"){owner=true;document.getElementById("pinBox").classList.add("hidden");document.getElementById("ownerPanel").classList.remove("hidden");toast("Owner panel unlocked (demo).")}else{document.getElementById("pinMsg").textContent="Incorrect PIN. Hint for this demo: 1234."}};
+function advance(status){if(!owner)return;if(state.serving)state.history.push({token:state.serving.token,name:state.serving.name,service:state.serving.service,status:status});state.serving=state.queue.shift()||null;save();render();toast(state.serving?("Now serving "+state.serving.token+" (demo)."):"Demo queue is now empty.")}
+document.getElementById("nextBtn").onclick=function(){advance("Completed")};
+document.getElementById("skipBtn").onclick=function(){advance("No-show")};
+document.getElementById("pauseBtn").onclick=function(){if(!owner)return;state.paused=!state.paused;save();render();toast(state.paused?"Demo queue paused.":"Demo queue resumed.")};
+document.getElementById("resetBtn").onclick=function(){if(!owner)return;state=seed();save();render();toast("Demo data reset.")};
+render();
+</script>
+</body>
+</html>
